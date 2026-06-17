@@ -1,0 +1,6 @@
+@CCVV1.Server_HostAddress = http://localhost:5187
+
+GET {{CCVV1.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

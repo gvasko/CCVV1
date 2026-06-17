@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ccvv1.client/ccvv1.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="CCVV1.Server/CCVV1.Server.csproj" />
+</Solution>

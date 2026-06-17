@@ -1,0 +1,36 @@
+<div class="max-w-5xl mx-auto flex flex-col gap-4">
+  <div class="mb-2">
+    <a routerLink="/" class="inline-flex items-center text-xs md:text-sm text-slate-400 hover:text-slate-200 transition-colors gap-1 group">
+      <span class="group-hover:-translate-x-0.5 transition-transform">←</span> Back to Browser
+    </a>
+  </div>
+
+  <div class="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 relative group">
+    @if (videoUrl !== null) {
+      <video class="w-full h-full object-contain"
+             controls
+             autoplay>
+        <source [src]="videoUrl" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    } @else {
+      <p>No video available</p>
+    }
+  </div>
+
+  <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 mt-2">
+    <h1 class="text-xl md:text-2xl font-bold text-slate-100 leading-tight">
+      {{ video.cameraName }} - {{ video.detectedObjects.join(', ') }}
+    </h1>
+    <div class="h-[1px] bg-slate-800 my-4"></div>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      Event ID: {{ eventId }}
+    </p>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      Start time: {{ video.startDateTime }}
+    </p>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      Zones: {{ video.zoneNames.join(', ') }}
+    </p>
+  </div>
+</div>
