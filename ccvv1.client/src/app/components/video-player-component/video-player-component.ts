@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { VideoStorageService } from '../../services/video-storage-service';
+import { VideoStorageReactiveService } from '../../services/video-storage-service';
 import { VideoDetails } from '../../model/video-details';
 
 @Component({
@@ -11,22 +11,28 @@ import { VideoDetails } from '../../model/video-details';
 })
 export class VideoPlayerComponent implements OnInit {
   eventId: string | null = '';
-  videoUrl: string | null = null;
-  video: VideoDetails;
 
-  constructor(private route: ActivatedRoute, private videoStorage: VideoStorageService) {
-    this.video = this.videoStorage.getNullVideo();
+  constructor(private route: ActivatedRoute, private videoStorage: VideoStorageReactiveService) {
   }
 
   ngOnInit() {
-    this.eventId = this.route.snapshot.paramMap.get('id');
-    if (this.eventId !== null) {
-      this.videoUrl = this.videoStorage.getVideoUrl(this.eventId);
-      const vid = this.videoStorage.getVideoDetails(this.eventId);
-      if (vid) {
-        this.video = vid;
-      }
-    }
+    this.eventId = this.route.snapshot.paramMap.get('eventId');
+    this.videoStorage.setSelectedEventId(this.eventId);
   }
 
+  isLoading(): boolean {
+    return this.videoStorage.isLoadingVideoUrl();
+  }
+
+  videoUrl(): string {
+    return this.videoStorage.videoUrl() ?? "";
+  }
+
+  error() {
+    return this.videoStorage.videoUrlError();
+  }
+
+  videoDetails(): VideoDetails {
+    return this.videoStorage.selectedVideo();
+  }
 }

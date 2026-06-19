@@ -1,7 +1,7 @@
 import { Component, input, InputSignal, OnInit } from '@angular/core';
 import { VideoDetails } from '../../model/video-details';
 import { Router } from '@angular/router';
-import { VideoStorageService } from '../../services/video-storage-service';
+import { VideoStorageReactiveService } from '../../services/video-storage-service';
 
 @Component({
   selector: 'app-video-card-component',
@@ -14,7 +14,7 @@ export class VideoCardComponent implements OnInit {
   video: VideoDetails;
   imageSrc: string = '';
 
-  constructor(private router: Router, private videoStorage: VideoStorageService) {
+  constructor(private router: Router, private videoStorage: VideoStorageReactiveService) {
     this.video = this.videoStorage.getNullVideo();
   }
 
