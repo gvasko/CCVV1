@@ -8,7 +8,7 @@ export const environment = {
     },
   },
   apiConfig: {
-    scopes: ['email'],
-    uri: 'https://localhost:7225',
+    scopes: ['api://5dbeb463-5f71-490d-a3f7-253a911e6bf0/API.Access'],
+    uri: '/api/videos/',
   },
 };

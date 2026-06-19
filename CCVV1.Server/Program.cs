@@ -1,4 +1,8 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Identity.Web;
+using Serilog;
+
 namespace CCVV1.Server
 {
     public class Program
@@ -6,6 +10,37 @@ namespace CCVV1.Server
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddMicrosoftIdentityWebApi(options =>
+                {
+                    options.IncludeErrorDetails = true;
+                    options.TokenValidationParameters.NameClaimType = "name";
+                    options.Events = new JwtBearerEvents();
+
+                    options.Events.OnTokenValidated = context =>
+                    {
+
+                        string? clientappId = context?.Principal?.Claims
+                            .FirstOrDefault(x => x.Type == "azp" || x.Type == "appid")?.Value;
+
+                        Log.Information("AUTH: validated");
+                        return Task.CompletedTask;
+                    };
+
+                    options.Events.OnForbidden = context =>
+                    {
+                        Log.Warning("AUTH: forbidden");
+                        return Task.CompletedTask;
+                    };
+
+                    options.Events.OnAuthenticationFailed = context =>
+                    {
+                        Log.Warning("AUTH: failed");
+                        return Task.CompletedTask;
+                    };
+
+                }, options => { builder.Configuration.Bind("AzureAd", options); }, subscribeToJwtBearerMiddlewareDiagnosticsEvents: true);
 
             // Add services to the container.
 

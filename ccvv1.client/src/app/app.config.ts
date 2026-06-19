@@ -68,6 +68,7 @@ export function MSALInterceptorConfigFactory(): MsalInterceptorConfiguration {
   return {
     interactionType: InteractionType.Redirect,
     protectedResourceMap,
+    strictMatching: false
   };
 }
 

@@ -12,14 +12,14 @@
     } @else {
       <div class="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 relative group">
         @if (videoUrl()) {
-        <video class="w-full h-full object-contain"
-               controls
-               autoplay>
-          <source [src]="videoUrl()" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
+          <video class="w-full h-full object-contain"
+                 controls
+                 autoplay>
+            <source [src]="videoUrl()" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
         } @else {
-        <p>No video available</p>
+          <p>No video available</p>
         }
       </div>
 
