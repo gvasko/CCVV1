@@ -45,6 +45,10 @@ namespace CCVV1.Server
 
             //}, options => { builder.Configuration.Bind("AzureAd", options); }, subscribeToJwtBearerMiddlewareDiagnosticsEvents: true);
 
+            builder.Services.AddAuthorizationBuilder()
+                .AddPolicy("VideoViewers", policy =>
+                    policy.RequireScope("API.Access").RequireRole("Video.Viewer"));
+
             // Add services to the container.
 
             var storageUri = new Uri(builder.Configuration["AzureStorage:BlobUri"]

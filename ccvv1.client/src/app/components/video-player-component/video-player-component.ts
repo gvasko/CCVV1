@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { VideoStorageReactiveService } from '../../services/video-storage-service';
 import { VideoDetails } from '../../model/video-details';
+import { UserInfoService } from '../../services/user-info-service';
 
 @Component({
   selector: 'app-video-player-component',
@@ -12,7 +13,11 @@ import { VideoDetails } from '../../model/video-details';
 export class VideoPlayerComponent implements OnInit {
   eventId: string | null = '';
 
-  constructor(private route: ActivatedRoute, private videoStorage: VideoStorageReactiveService) {
+  constructor(
+    private route: ActivatedRoute,
+    private videoStorage: VideoStorageReactiveService,
+    private userInfoService: UserInfoService)
+  {
   }
 
   ngOnInit() {
@@ -35,4 +40,9 @@ export class VideoPlayerComponent implements OnInit {
   videoDetails(): VideoDetails {
     return this.videoStorage.selectedVideo();
   }
+
+  canViewVideos(): boolean {
+    return this.userInfoService.canViewVideos();
+  }
+
 }

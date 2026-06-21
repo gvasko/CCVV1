@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { VideoDetails } from '../../model/video-details';
 import { VideoStorageReactiveService } from '../../services/video-storage-service';
 import { VideoCardComponent } from '../video-card-component/video-card-component';
+import { UserInfoService } from '../../services/user-info-service';
 
 @Component({
   selector: 'app-video-browser-component',
@@ -13,7 +14,11 @@ import { VideoCardComponent } from '../video-card-component/video-card-component
 })
 export class VideoBrowserComponent implements OnInit {
 
-  constructor(private videoStorage: VideoStorageReactiveService) { }
+  constructor(
+    private videoStorage: VideoStorageReactiveService,
+    private userInfoService: UserInfoService
+  ) {
+  }
 
   ngOnInit() {
   }
@@ -25,5 +30,10 @@ export class VideoBrowserComponent implements OnInit {
   videoList(): VideoDetails[] {
     return this.videoStorage.videoList() ?? [];
   }
+
+  canViewVideos(): boolean {
+    return this.userInfoService.canViewVideos();
+  }
+
 
 }

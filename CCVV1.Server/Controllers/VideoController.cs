@@ -24,6 +24,7 @@ namespace CCVV1.Server.Controllers
             _containerName = config["AzureStorage:ContainerName"];
         }
 
+        [Authorize(Policy = "VideoViewers")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VideoDetails>>> GetVideos(CancellationToken cancellationToken, [FromQuery] int start = 0, [FromQuery] int n = 10)
         {
@@ -128,6 +129,7 @@ namespace CCVV1.Server.Controllers
             return userDelegationSasUrl;
         }
 
+        [Authorize(Policy = "VideoViewers")]
         [HttpGet("{eventId}/url")]
         public async Task<ActionResult<string>> GetVideoUrlAsync([FromRoute] string eventId, CancellationToken cancellationToken)
         {

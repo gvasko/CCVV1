@@ -4,40 +4,44 @@
       <span class="group-hover:-translate-x-0.5 transition-transform">←</span> Back to Browser
     </a>
   </div>
-  @if (error()) {
-    <p>Error occured</p>
-  } @else {
-    @if (isLoading()) {
-      <p>Loading video...</p>
+  @if (canViewVideos()) {
+    @if (error()) {
+      <p>Error occured</p>
     } @else {
-      <div class="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 relative group">
-        @if (videoUrl()) {
-          <video class="w-full h-full object-contain"
-                 controls
-                 autoplay>
-            <source [src]="videoUrl()" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-        } @else {
-          <p>No video available</p>
-        }
-      </div>
+      @if (isLoading()) {
+        <p>Loading video...</p>
+      } @else {
+        <div class="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 relative group">
+          @if (videoUrl()) {
+            <video class="w-full h-full object-contain"
+                   controls
+                   autoplay>
+              <source [src]="videoUrl()" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          } @else {
+            <p>No video available</p>
+          }
+        </div>
 
-      <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 mt-2">
-        <h1 class="text-xl md:text-2xl font-bold text-slate-100 leading-tight">
-          {{ videoDetails().cameraName }} - {{ videoDetails().detectedObjects.join(', ') }}
-        </h1>
-        <div class="h-[1px] bg-slate-800 my-4"></div>
-        <p class="text-sm text-slate-400 leading-relaxed">
-          Event ID: {{ eventId }}
-        </p>
-        <p class="text-sm text-slate-400 leading-relaxed">
-          Start time: {{ videoDetails().startDateTime }}
-        </p>
-        <p class="text-sm text-slate-400 leading-relaxed">
-          Zones: {{ videoDetails().zoneNames.join(', ') }}
-        </p>
-      </div>
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 mt-2">
+          <h1 class="text-xl md:text-2xl font-bold text-slate-100 leading-tight">
+            {{ videoDetails().cameraName }} - {{ videoDetails().detectedObjects.join(', ') }}
+          </h1>
+          <div class="h-[1px] bg-slate-800 my-4"></div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Event ID: {{ eventId }}
+          </p>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Start time: {{ videoDetails().startDateTime }}
+          </p>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Zones: {{ videoDetails().zoneNames.join(', ') }}
+          </p>
+        </div>
+      }
     }
+  } @else {
+    <p>You don't have permission to watch the video.</p>
   }
 </div>
