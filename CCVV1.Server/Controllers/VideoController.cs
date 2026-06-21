@@ -2,6 +2,8 @@
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Blobs.Specialized;
+using Azure.Storage.Sas;
 using CCVV1.Server.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -23,9 +25,11 @@ namespace CCVV1.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<VideoDetails>>> GetVideos([FromQuery] int start = 0, [FromQuery] int n = 10)
+        public async Task<ActionResult<IEnumerable<VideoDetails>>> GetVideos(CancellationToken cancellationToken, [FromQuery] int start = 0, [FromQuery] int n = 10)
         {
             var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
+            var userDelegationKey = await containerClient.GetParentBlobServiceClient().GetUserDelegationKeyAsync(
+                    startsOn: DateTimeOffset.UtcNow, expiresOn: DateTimeOffset.UtcNow.AddHours(1), cancellationToken);
             var blobEnumerator = containerClient.GetBlobsAsync();
             var pageEnumerator = blobEnumerator.AsPages(null, 30).GetAsyncEnumerator();
             var dateFormat = "yyyy-MM-dd HH:mm:ss.ffffff 'UTC'";
@@ -66,6 +70,10 @@ namespace CCVV1.Server.Controllers
 
                             var zones = GetMetadataValue(metadata, "Zones");
 
+                            var thumbnailBlobName = b.Name.Replace(".mp4", ".jpg");
+
+                            var previewBlobName = b.Name.Replace(".mp4", ".gif");
+
                             return new VideoDetails
                             {
                                 EventId = nameParts.Length > 1 ? nameParts[1] : b.Name,
@@ -74,8 +82,8 @@ namespace CCVV1.Server.Controllers
                                 Duration = (int)duration,
                                 DetectedObjects = [objectType ?? "unknown"],
                                 ZoneNames = zones != null ? zones.Split(" ") : ["unknown"],
-                                ThumbnailUrl = b.Name.Replace(".mp4", ".jpg"),
-                                PreviewUrl = b.Name.Replace(".mp4", ".gif")
+                                ThumbnailUrl = GetBlobSasUrl(userDelegationKey, containerClient.GetBlobClient(thumbnailBlobName)),
+                                PreviewUrl = GetBlobSasUrl(userDelegationKey, containerClient.GetBlobClient(previewBlobName))
                             };
                         }).ToList();
                     return Ok(files);
@@ -98,11 +106,59 @@ namespace CCVV1.Server.Controllers
             return hasValue ? value : null;
         }
 
-        [HttpGet("{eventId}/url")]
-        public ActionResult<string> GetVideoUrl([FromRoute] string eventId)
+        private static string GetBlobSasUrl(UserDelegationKey userDelegationKey, BlobClient blobClient)
         {
-            return NotFound();
+            var sasBuilder = new BlobSasBuilder
+            {
+                BlobContainerName = blobClient.BlobContainerName,
+                BlobName = blobClient.Name,
+                Resource = "b",
+                ExpiresOn = DateTimeOffset.UtcNow.AddHours(1)
+            };
+
+            sasBuilder.SetPermissions(BlobSasPermissions.Read);
+
+            var blobUriBuilder = new BlobUriBuilder(blobClient.Uri)
+            {
+                Sas = sasBuilder.ToSasQueryParameters(userDelegationKey, blobClient.AccountName)
+            };
+
+            string userDelegationSasUrl = blobUriBuilder.ToUri().ToString();
+
+            return userDelegationSasUrl;
         }
 
+        [HttpGet("{eventId}/url")]
+        public async Task<ActionResult<string>> GetVideoUrlAsync([FromRoute] string eventId, CancellationToken cancellationToken)
+        {
+            var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
+            var userDelegationKey = await containerClient.GetParentBlobServiceClient().GetUserDelegationKeyAsync(
+                    startsOn: DateTimeOffset.UtcNow, expiresOn: DateTimeOffset.UtcNow.AddHours(1), cancellationToken);
+            
+            var blobOptions = new GetBlobsOptions
+            {
+                Prefix = $"detections/event_{eventId}"
+            };
+            var blobEnumerator = containerClient.GetBlobsAsync(blobOptions, cancellationToken);
+
+            BlobItem? targetedBlob = null;
+            await foreach (var blobItem in blobEnumerator)
+            {
+                if (blobItem.Name.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase))
+                {
+                    targetedBlob = blobItem;
+                    break;
+                }
+            }
+
+            if (targetedBlob != null)
+            {
+                return Ok($"\"{GetBlobSasUrl(userDelegationKey, containerClient.GetBlobClient(targetedBlob.Name))}\"");
+            }
+            else
+            {
+                return BadRequest();
+            }
     }
+}
 }
