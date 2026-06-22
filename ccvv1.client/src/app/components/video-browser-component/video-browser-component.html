@@ -1,15 +1,14 @@
 @if (isLoadingUserInfo()) {
-  <p>Loading...</p>
+<p>Loading...</p>
 } @else if (canViewVideos()) {
-  @if (isLoading()) {
-    <p>Loading videos...</p>
-  } @else {
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      @for (video of videoList(); track video.eventId) {
-      <app-video-card-component [eventId]="video.eventId"></app-video-card-component>
-      }
-    </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  @for (video of videoList(); track video.eventId) {
+  <app-video-card-component [eventId]="video.eventId"></app-video-card-component>
   }
+</div>
+<div class="flex justify-end p-6">
+  <button (click)="loadMoreVideos()" [disabled]="isLoading()" type="button" class="text-white bg-indigo-900 hover:bg-indigo-800 focus:ring-4 focus:ring-indigo-500 shadow-sm font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none transition-colors disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed">{{isLoading() ? 'Loading...' : 'Load more'}}</button>
+</div>
 } @else {
 <p>You don't have permission to watch the video.</p>
 }

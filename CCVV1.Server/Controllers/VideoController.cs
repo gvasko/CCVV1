@@ -26,13 +26,13 @@ namespace CCVV1.Server.Controllers
 
         [Authorize(Policy = "VideoViewers")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<VideoDetails>>> GetVideos(CancellationToken cancellationToken, [FromQuery] int start = 0, [FromQuery] int n = 10)
+        public async Task<ActionResult<VideoDetailsPage>> GetVideos(CancellationToken cancellationToken, [FromQuery] string? continuationToken = null, [FromQuery] int pageSize = 30)
         {
             var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
             var userDelegationKey = await containerClient.GetParentBlobServiceClient().GetUserDelegationKeyAsync(
                     startsOn: DateTimeOffset.UtcNow, expiresOn: DateTimeOffset.UtcNow.AddHours(1), cancellationToken);
             var blobEnumerator = containerClient.GetBlobsAsync();
-            var pageEnumerator = blobEnumerator.AsPages(null, 30).GetAsyncEnumerator();
+            var pageEnumerator = blobEnumerator.AsPages(continuationToken, pageSize).GetAsyncEnumerator();
             var dateFormat = "yyyy-MM-dd HH:mm:ss.ffffff 'UTC'";
 
             try
@@ -87,11 +87,15 @@ namespace CCVV1.Server.Controllers
                                 PreviewUrl = GetBlobSasUrl(userDelegationKey, containerClient.GetBlobClient(previewBlobName))
                             };
                         }).ToList();
-                    return Ok(files);
+                    return Ok(new VideoDetailsPage
+                        {
+                            VideoDetailsList = files.ToArray(),
+                            NextContinuationToken = currentPage.ContinuationToken
+                        });
                 }
                 else
                 {
-                    return Ok(new List<VideoDetails>());
+                    return Ok(new VideoDetailsPage());
                 }
             }
             finally

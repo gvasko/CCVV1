@@ -39,5 +39,7 @@ export class VideoBrowserComponent implements OnInit {
     return this.userInfoService.canViewVideos();
   }
 
-
+  loadMoreVideos() {
+    this.videoStorage.loadMore();
+  }
 }
