@@ -114,7 +114,7 @@ namespace CCVV1.Server.Controllers
                 BlobContainerName = blobClient.BlobContainerName,
                 BlobName = blobClient.Name,
                 Resource = "b",
-                ExpiresOn = DateTimeOffset.UtcNow.AddHours(1)
+                ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(10)
             };
 
             sasBuilder.SetPermissions(BlobSasPermissions.Read);
