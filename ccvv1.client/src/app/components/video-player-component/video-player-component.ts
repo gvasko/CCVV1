@@ -41,6 +41,10 @@ export class VideoPlayerComponent implements OnInit {
     return this.videoStorage.selectedVideo();
   }
 
+  isLoadingUserInfo(): boolean {
+    return this.userInfoService.isInitializing();
+  }
+
   canViewVideos(): boolean {
     return this.userInfoService.canViewVideos();
   }

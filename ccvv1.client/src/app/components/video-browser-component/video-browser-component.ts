@@ -31,6 +31,10 @@ export class VideoBrowserComponent implements OnInit {
     return this.videoStorage.videoList() ?? [];
   }
 
+  isLoadingUserInfo(): boolean {
+    return this.userInfoService.isInitializing();
+  }
+
   canViewVideos(): boolean {
     return this.userInfoService.canViewVideos();
   }
