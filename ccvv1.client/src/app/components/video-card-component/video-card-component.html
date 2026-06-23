@@ -1,8 +1,8 @@
-<div (click)="watchVideo()" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()"
-     class="group bg-slate-950 rounded-xl overflow-hidden cursor-pointer border border-slate-800 hover:border-slate-700 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col">
+<div (mouseenter)="setPreviewOn()" (mouseleave)="setPreviewOff()"
+     class="group bg-slate-950 rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col">
 
-  <div class="relative aspect-video w-full overflow-hidden bg-slate-900">
-    <img [src]="imageSrc  "
+  <div (click)="watchVideo()" class="relative aspect-video w-full overflow-hidden bg-slate-900 cursor-pointer">
+    <img [src]="getImageSrc()"
          [alt]="video.eventId"
          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
          loading="lazy" />
@@ -11,7 +11,7 @@
     </span>
   </div>
 
-  <div class="p-4 flex flex-col flex-1 justify-between">
+  <div (click)="togglePreview()" class="p-4 flex flex-col flex-1 justify-between cursor-pointer">
     <h3 class="font-semibold text-slate-100 line-clamp-2 group-hover:text-green-400 transition-colors text-sm md:text-base leading-snug">
       {{ video.cameraName }} - {{ video.detectedObjects.join(', ') }}
     </h3>

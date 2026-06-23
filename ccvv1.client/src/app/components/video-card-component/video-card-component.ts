@@ -12,8 +12,7 @@ import { VideoStorageReactiveService } from '../../services/video-storage-servic
 export class VideoCardComponent implements OnInit {
   eventId: InputSignal<string> = input('eventId');
   video: VideoDetails;
-  imageSrc: string = '';
-
+  previewEnabled = false;
   constructor(private router: Router, private videoStorage: VideoStorageReactiveService) {
     this.video = this.videoStorage.getNullVideo();
   }
@@ -22,18 +21,24 @@ export class VideoCardComponent implements OnInit {
     const vid = this.videoStorage.getVideoDetails(this.eventId());
     if (this.eventId() && vid) {
       this.video = vid;
-      this.imageSrc = vid.thumbnailUrl;
     }
   }
 
-  onMouseEnter() {
-    if (this.video.previewUrl) {
-      this.imageSrc = this.video.previewUrl;
-    }
+  getImageSrc(): string {
+    const thumbnailUrl = this.video?.thumbnailUrl;
+    return this.previewEnabled ? this.video?.previewUrl ?? thumbnailUrl : thumbnailUrl;
   }
 
-  onMouseLeave() {
-    this.imageSrc = this.video.thumbnailUrl;
+  setPreviewOn() {
+    this.previewEnabled = true;
+  }
+
+  setPreviewOff() {
+    this.previewEnabled = false;
+  }
+
+  togglePreview() {
+    this.previewEnabled = !this.previewEnabled;
   }
 
   watchVideo() {
