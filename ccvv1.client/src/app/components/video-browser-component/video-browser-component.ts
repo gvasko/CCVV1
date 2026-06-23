@@ -27,6 +27,10 @@ export class VideoBrowserComponent implements OnInit {
     return this.videoStorage.isLoadingVideoList();
   }
 
+  hasMoreVideos(): boolean {
+    return this.videoStorage.hasMore();
+  }
+
   videoList(): VideoDetails[] {
     return this.videoStorage.videoList() ?? [];
   }

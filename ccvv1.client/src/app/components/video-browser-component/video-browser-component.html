@@ -7,7 +7,7 @@
   }
 </div>
 <div class="flex justify-end p-6">
-  <button (click)="loadMoreVideos()" [disabled]="isLoading()" type="button" class="text-white bg-indigo-900 hover:bg-indigo-800 focus:ring-4 focus:ring-indigo-500 shadow-sm font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none transition-colors disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed">{{isLoading() ? 'Loading...' : 'Load more'}}</button>
+  <button (click)="loadMoreVideos()" [disabled]="isLoading() || !hasMore()" type="button" class="text-white bg-indigo-900 hover:bg-indigo-800 focus:ring-4 focus:ring-indigo-500 shadow-sm font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none transition-colors disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed">{{isLoading() ? 'Loading...' : 'Load more'}}</button>
 </div>
 } @else {
 <p>You don't have permission to watch the video.</p>
