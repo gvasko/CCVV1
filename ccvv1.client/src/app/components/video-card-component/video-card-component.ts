@@ -2,10 +2,11 @@ import { Component, input, InputSignal, OnInit } from '@angular/core';
 import { VideoDetails } from '../../model/video-details';
 import { Router } from '@angular/router';
 import { VideoStorageReactiveService } from '../../services/video-storage-service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-video-card-component',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './video-card-component.html',
   styleUrl: './video-card-component.css',
 })

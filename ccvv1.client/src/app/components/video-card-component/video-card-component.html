@@ -6,6 +6,9 @@
          [alt]="video.eventId"
          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
          loading="lazy" />
+    <span class="absolute bottom-2 left-2 bg-slate-950/80 text-xs px-2 py-0.5 rounded font-mono tracking-tight text-slate-200 backdrop-blur-xs">
+      {{ video.startDateTime | date: 'short' }}
+    </span>
     <span class="absolute bottom-2 right-2 bg-slate-950/80 text-xs px-2 py-0.5 rounded font-mono tracking-tight text-slate-200 backdrop-blur-xs">
       {{ video.duration }} seconds
     </span>
