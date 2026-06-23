@@ -38,10 +38,6 @@ export class VideoCardComponent implements OnInit {
     this.previewEnabled = false;
   }
 
-  togglePreview() {
-    this.previewEnabled = !this.previewEnabled;
-  }
-
   watchVideo() {
     if (this.eventId()) {
       this.router.navigate(['/watch', this.eventId()]);
