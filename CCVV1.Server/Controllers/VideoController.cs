@@ -9,6 +9,7 @@ using Microsoft.ApplicationInsights;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Identity.Web;
 using System.Security.Claims;
 
 namespace CCVV1.Server.Controllers
@@ -143,7 +144,7 @@ namespace CCVV1.Server.Controllers
         {
             _telemetryClient.TrackEvent("GetVideoUrl", new Dictionary<string, string>() {
                 { "EventId", eventId },
-                { "UserId", User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "not-found" }
+                { "UserObjectId", User.GetObjectId() ?? "not-found" }
             });
             var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
             var userDelegationKey = await containerClient.GetParentBlobServiceClient().GetUserDelegationKeyAsync(
