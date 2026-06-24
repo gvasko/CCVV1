@@ -5,9 +5,11 @@ using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
 using Azure.Storage.Sas;
 using CCVV1.Server.Model;
+using Microsoft.ApplicationInsights;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace CCVV1.Server.Controllers
 {
@@ -16,10 +18,12 @@ namespace CCVV1.Server.Controllers
     [ApiController]
     public class VideoController : ControllerBase
     {
+        private readonly TelemetryClient _telemetryClient;
         private readonly BlobServiceClient _blobServiceClient;
         private readonly string? _containerName;
-        public VideoController(IConfiguration config, BlobServiceClient blobServiceClient)
+        public VideoController(IConfiguration config, TelemetryClient telemetryClient, BlobServiceClient blobServiceClient)
         {
+            _telemetryClient = telemetryClient;
             _blobServiceClient = blobServiceClient;
             _containerName = config["AzureStorage:ContainerName"];
         }
@@ -137,6 +141,10 @@ namespace CCVV1.Server.Controllers
         [HttpGet("{eventId}/url")]
         public async Task<ActionResult<string>> GetVideoUrlAsync([FromRoute] string eventId, CancellationToken cancellationToken)
         {
+            _telemetryClient.TrackEvent("GetVideoUrl", new Dictionary<string, string>() {
+                { "EventId", eventId },
+                { "UserId", User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "not-found" }
+            });
             var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
             var userDelegationKey = await containerClient.GetParentBlobServiceClient().GetUserDelegationKeyAsync(
                     startsOn: DateTimeOffset.UtcNow, expiresOn: DateTimeOffset.UtcNow.AddHours(1), cancellationToken);
