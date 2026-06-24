@@ -13,6 +13,8 @@ namespace CCVV1.Server
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddApplicationInsightsTelemetry();
+
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddMicrosoftIdentityWebApi(builder.Configuration);
             //.AddMicrosoftIdentityWebApi(options =>
